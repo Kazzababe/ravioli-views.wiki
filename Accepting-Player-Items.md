@@ -25,6 +25,10 @@ The component is configured by chaining methods onto the instance before placing
 -   `.filter(Predicate<ItemStack>)`: Restricts which items a player is allowed to place in the container's slots. If the predicate returns `false`, the placement is cancelled.
 -   `.onChange(Consumer<ChangeEvent>)`: Registers a callback that fires *after* a player successfully modifies a slot. It provides a `ChangeEvent` record with details about the interaction.
 
+    To achieve this immediate feedback, the library predicts the outcome of the `InventoryClickEvent` rather than waiting for the server to process it. While extensively tested, this predictive behavior could diverge from the final server state if another plugin modifies the event or if the underlying server mechanics change in a future update. For this reason, it's best used for updating a backing data model.
+
+    > **Note**: The `onChange` callback should be treated as a one-way data flow (from view to model). Modifying the inventory directly within this callback can disrupt the reconciliation process and lead to an inconsistent UI.
+
 ---
 
 ### Imperative Handle

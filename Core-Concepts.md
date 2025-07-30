@@ -16,7 +16,17 @@ The `View` class you create is the root component, and you can render other comp
 
 ---
 
-### 2. State (`useState`)
+### 2. Hooks (`useState`, `useRef`, `useEffect`, etc.)
+
+**Hooks are functions that let you "hook into" the library's state and lifecycle features.**
+
+Instead of managing state with instance fields, you use hooks directly inside your `render` method. They provide a powerful and declarative way to add interactivity, manage side effects, and optimize performance.
+
+> **➡️ For a complete list of all built-in hooks and their usage, see the [Hooks Reference](https://github.com/Kazzababe/ravioli-views/wiki/Hooks-Reference) page.**
+
+---
+
+### 3. State (`useState`)
 
 **State is the data that drives your UI.**
 
@@ -28,7 +38,7 @@ When you update state using its setter function (e.g., `count.set(1)`), Ravioli 
 
 ---
 
-### 3. Refs (`useRef`)
+### 4. Refs (`useRef`)
 
 **Refs are for data that doesn't cause a re-render.**
 
@@ -38,7 +48,7 @@ Sometimes you need to store information that persists across renders but *should
 
 ---
 
-### 4. Side Effects (`useEffect`)
+### 5. Side Effects (`useEffect`)
 
 **Side effects are how your components interact with the outside world.**
 
@@ -50,7 +60,7 @@ The `useEffect` hook provides a safe place to run these side effects *after* a r
 
 ---
 
-### 5. Handling Player Interaction
+### 6. Handling Player Interaction
 
 **Click handlers are how you respond to player input.**
 

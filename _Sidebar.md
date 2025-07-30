@@ -9,6 +9,7 @@
 ### Core Concepts
 
 - [**Overview**](https://github.com/Kazzababe/ravioli-views/wiki/Core-Concepts)
+- [**Hooks Reference**](https://github.com/Kazzababe/ravioli-views/wiki/Hooks-Reference)
 - [Managing State with Hooks](https://github.com/Kazzababe/ravioli-views/wiki/Managing-State-with-Hooks)
 - [State vs. Refs](https://github.com/Kazzababe/ravioli-views/wiki/State-vs.-Refs)
 - [Managing Side Effects with `useEffect`](https://github.com/Kazzababe/ravioli-views/wiki/Managing-Side-Effects-with-useEffect)

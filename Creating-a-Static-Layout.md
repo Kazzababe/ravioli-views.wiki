@@ -40,7 +40,7 @@ layout
 
 ---
 
-### ⚠️ Placement & Composition Rules (Crucial!)
+### ⚠️ Placement & Composition Rules
 
 Understanding how to place a `LayoutContainerViewComponent` is essential for using it correctly.
 

@@ -19,22 +19,34 @@ final PaginatedContainerViewComponent<Player> playerList = PaperComponents.pagin
     renderer, // The function to render a single item
     handle  // The ref to expose the handle
 );
+
+// Alternatively you can provide a string mask instead of a width/height if your layouts are more complicated (Internally it's mapped to a mask anyways)
+final PaginatedContainerViewComponent<Player> playerListAlt = PaperComponents.paginatedContainer(
+    loader, // The function to fetch data for a page
+    renderer, // The function to render a single item
+    handle,  // The ref to expose the handle
+    "#######", "#######" // Same as generic 7x2 layout
+);
 ```
 
 ---
 
 ### Configuration
 
-The component's behavior is defined by two key functions passed during its creation:
+The component’s behavior is defined by two key functions passed during its creation:
 
--   **`loader` (BiConsumer<Integer, BiConsumer<List<T>, Integer>>)**: This is the core logic for data fetching.
-    -   It receives the `page` index (0-based) that needs to be displayed.
-    -   It must eventually call the `callback` with two arguments: the `List<T>` of items for that page, and the `Integer` total number of items.
-    -   This function is designed to work both synchronously and asynchronously.
+- **loader (DataLoader<T>)**: Core data-fetching logic.
+  - Signature: void load(int page, int pageSize, BiConsumer<List<T>, Integer> callback)
+  - page: 0-based page index to load
+  - pageSize: maximum number of items per page (derived from the mask or width×height)
+  - Must invoke callback.accept(itemsForPage, totalItems):
+    - itemsForPage: list of size 0..pageSize for the requested page
+    - totalItems: total number of items across the entire dataset (not total pages)
+  - May be synchronous or asynchronous
 
--   **`cellRenderer` (CellRenderer<Player, T>)**: This function is responsible for the visual representation of a single item.
-    -   It receives an object `T` from the list provided by the loader.
-    -   It must return a `ViewRenderable` (e.g., an item created with `PaperComponents.item()`).
+- **cellRenderer (CellRenderer<Player, T>)**: Visual representation of a single item.
+  - Receives an item T from the loader’s itemsForPage
+  - Returns a ViewRenderable (e.g., created with PaperComponents.item())
 
 ---
 

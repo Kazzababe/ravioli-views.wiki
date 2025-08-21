@@ -19,6 +19,17 @@ final VirtualContainerViewComponent container = PaperComponents.virtual()
     .build();
 ```
 
+Tip: You can pass the builder directly to the render context’s `set(...)` methods without calling `build()`; the context will build the component for you.
+
+```java
+// No build() needed — the context will build the component.
+final Ref<VirtualContainerViewComponent.Handle> containerHandle = context.useRef();
+context.set(0, 0, PaperComponents.virtual()
+    .size(2, 2)
+    .handle(containerHandle)
+);
+```
+
 ---
 
 ### Configuration
@@ -39,24 +50,28 @@ To achieve immediate feedback, the library predicts the outcome of the `Inventor
 
 The `VirtualContainer` is controlled externally via an **imperative handle**. This is a powerful "escape hatch" that allows a parent component to programmatically interact with the container's contents.
 
-- Access: The handle is exposed through the `Ref` you provide via `.handle(...)`.
-- Methods:
+- **Access**: The handle is exposed through the `Ref` you provide via `.handle(...)`.
+- **Methods**:
   - `handle.get(slot)` / `handle.get(x, y)`: Gets the `ItemStack` in a slot.
   - `handle.set(slot, itemStack)`: Sets the `ItemStack` in a slot (or null to clear).
-- ⚠️ Timing: The `Ref` will be empty on the first render pass. Any logic that uses the handle must check `handle.isPresent()`. The handle is guaranteed to be populated on all subsequent re-renders.
+- **⚠️ Timing**: The `Ref` will be empty on the first render pass. Any logic that uses the handle must check `handle.isPresent()`. The handle is guaranteed to be populated on all subsequent re-renders.
 
 ---
 
 ### ⚠️ Placement & Composition Rules
 
-1. Component Origin: The coordinates you provide to `context.set(x, y, component)` define the origin (top-left corner) of the component within its parent grid.
+1. **Component Origin**: The coordinates you provide to `context.set(x, y, component)` define the origin (top-left corner) of the component within its parent grid.
 
-2. Slot Uniqueness: A single slot in a parent's grid can only be the origin for one component. Placing two components at the same origin will overwrite the first.
+2. **Slot Uniqueness**: A single slot in a parent's grid can only be the origin for one component. Placing two components at the same origin will overwrite the first.
 
 ```java
 // ❌ INVALID: Both components originate from (1, 1).
 context.set(1, 1, PaperComponents.virtual().size(1, 1).handle(handleA).build());
 context.set(1, 1, PaperComponents.virtual().size(1, 1).handle(handleB).build()); // Overwrites the first container.
+
+// Alternatively, using builders directly (no build()):
+// context.set(1, 1, PaperComponents.virtual().size(1, 1).handle(handleA));
+// context.set(1, 1, PaperComponents.virtual().size(1, 1).handle(handleB)); // Overwrites the first container.
 ```
 
 ---
@@ -104,6 +119,17 @@ public void render(@NotNull final RenderContext<Void> context) {
 
     // Place the virtual slot in the middle of the top row.
     context.set(4, 0, upgradeSlot);
+
+    // Alternatively, pass the builder directly (no build() call needed):
+    // context.set(4, 0, PaperComponents.virtual()
+    //     .size(1, 1)
+    //     .handle(upgradeSlotHandle)
+    //     .filter(itemStack -> itemStack.getType() == Material.DIAMOND)
+    //     .onChange(changeEvent -> {
+    //         final boolean hasItem = changeEvent.newItem() != null && changeEvent.newItem().getType() == Material.DIAMOND;
+    //         canUpgrade.set(hasItem);
+    //     })
+    // );
 
     // Conditionally render the confirmation button.
     if (canUpgrade.get()) {

@@ -15,10 +15,10 @@ final Ref<PaginatedContainerViewComponent.Handle> handle = context.useRef();
 
 final PaginatedContainerViewComponent<Player> playerList = PaperComponents.<Player>paginated()
     .size(7, 2)                      // Width, Height
-    .loader((page, pageSize, cb) -> {
+    .loader((page, pageSize, callback) -> {
         final int from = page * pageSize;
         final int to = Math.min(from + pageSize, onlinePlayers.size());
-        cb.accept(onlinePlayers.subList(from, to), onlinePlayers.size()); // totalItems
+        callback.accept(onlinePlayers.subList(from, to), onlinePlayers.size()); // totalItems
     })
     .renderer((player, index) -> PaperComponents.item(() -> {
         final ItemStack itemStack = new ItemStack(Material.PLAYER_HEAD);
@@ -34,16 +34,34 @@ final PaginatedContainerViewComponent<Player> playerList = PaperComponents.<Play
 
 Mask-driven size:
 ```java
+final Ref<PaginatedContainerViewComponent.Handle> handle = context.useRef();
+
 final PaginatedContainerViewComponent<Player> playerListAlt = PaperComponents.<Player>paginated()
     .mask("#######", "#######")      // 7x2 mask
-    .loader((page, pageSize, cb) -> {
+    .loader((page, pageSize, callback) -> {
         final int from = page * pageSize;
         final int to = Math.min(from + pageSize, onlinePlayers.size());
-        cb.accept(onlinePlayers.subList(from, to), onlinePlayers.size());
+        callback.accept(onlinePlayers.subList(from, to), onlinePlayers.size());
     })
     .renderer((player, index) -> PaperComponents.item(/* ... */))
     .handle(handle)
     .build();
+```
+
+Tip: You can pass the builder directly to the render context’s `set(...)` methods without calling `build()`; the context will build the component for you.
+
+```java
+final Ref<PaginatedContainerViewComponent.Handle> handle = context.useRef();
+context.set(1, 1, PaperComponents.<Player>paginated()
+    .size(7, 2)
+    .loader((page, pageSize, callback) -> {
+        final int from = page * pageSize;
+        final int to = Math.min(from + pageSize, onlinePlayers.size());
+        callback.accept(onlinePlayers.subList(from, to), onlinePlayers.size());
+    })
+    .renderer((player, index) -> PaperComponents.item(/* ... */))
+    .handle(handle)
+);
 ```
 
 ---
@@ -54,11 +72,11 @@ The component’s behavior is defined by functions you configure on the builder:
 
 - **loader (DataLoader<T>)**: Core data-fetching logic.
   - Signature: `void load(int page, int pageSize, BiConsumer<List<T>, Integer> callback)`
-  - `page`: 0-based page index to load
-  - `pageSize`: maximum number of items per page (derived from the mask or width×height)
+  - **page**: 0-based page index to load
+  - **pageSize**: maximum number of items per page (derived from the mask or width×height)
   - Must invoke `callback.accept(itemsForPage, totalItems)`:
-    - `itemsForPage`: list of size 0..pageSize for the requested page
-    - `totalItems`: total number of items across the entire dataset (not total pages)
+    - **itemsForPage**: list of size 0..pageSize for the requested page
+    - **totalItems**: total number of items across the entire dataset (not total pages)
   - May be synchronous or asynchronous
 
 - **cellRenderer (CellRenderer<Player, T>)**: Visual representation of a single item.
@@ -73,11 +91,13 @@ The component’s behavior is defined by functions you configure on the builder:
 
 Example:
 ```java
+final Ref<PaginatedContainerViewComponent.Handle> handle = context.useRef();
+
 final var listWithClicks = PaperComponents.<Player>paginated()
     .size(7, 2)
-    .loader((page, pageSize, cb) -> { /* ... */ })
-    .renderer((player, idx) -> /* ... */)
-    .map((player, clickCtx) -> clickCtx.getViewer().sendMessage(Component.text(player.getName())))
+    .loader((page, pageSize, callback) -> { /* ... */ })
+    .renderer((player, index) -> /* ... */)
+    .map((player, clickContext) -> clickContext.getViewer().sendMessage(Component.text(player.getName())))
     .handle(handle)
     .build();
 ```
@@ -132,10 +152,10 @@ public void render(@NotNull final RenderContext<Void> context) {
 
     final PaginatedContainerViewComponent<Player> playerList = PaperComponents.<Player>paginated()
         .size(7, 2)
-        .loader((page, pageSize, cb) -> {
+        .loader((page, pageSize, callback) -> {
             final int from = page * pageSize;
             final int to = Math.min(from + pageSize, onlinePlayers.size());
-            cb.accept(onlinePlayers.subList(from, to), onlinePlayers.size());
+            callback.accept(onlinePlayers.subList(from, to), onlinePlayers.size());
         })
         .renderer((player, index) -> PaperComponents.item(() -> {
             final ItemStack head = new ItemStack(Material.PLAYER_HEAD);
@@ -159,6 +179,18 @@ public void render(@NotNull final RenderContext<Void> context) {
             context.set(5, 4, PaperComponents.item(() -> new ItemStack(Material.ARROW)), () -> handle.next());
         }
     }
+
+    // Alternatively, pass the builder directly (no build() call needed):
+    // context.set(1, 1, PaperComponents.<Player>paginated()
+    //     .size(7, 2)
+    //     .loader((page, pageSize, callback) -> {
+    //         final int from = page * pageSize;
+    //         final int to = Math.min(from + pageSize, onlinePlayers.size());
+    //         callback.accept(onlinePlayers.subList(from, to), onlinePlayers.size());
+    //     })
+    //     .renderer((player, index) -> PaperComponents.item(/* ... */))
+    //     .handle(paginationHandle)
+    // );
 }
 ```
 ```

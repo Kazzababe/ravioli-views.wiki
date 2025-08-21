@@ -21,6 +21,21 @@ final LayoutContainerViewComponent layout = PaperComponents.layout()
     .build();
 ```
 
+Tip: You can pass the builder directly to the render context’s `set(...)` methods without calling `build()`; the context will build the component for you.
+
+```java
+// No build() needed — the context will build the component.
+context.set(0, 1, PaperComponents.layout()
+    .mask(
+        "GGGGGGGGG",
+        "G       G",
+        "GGGGXGGGG"
+    )
+    .map('G', PaperComponents.item(new ItemStack(Material.GRAY_STAINED_GLASS_PANE)))
+    .map('X', PaperComponents.item(new ItemStack(Material.BARRIER)), () -> viewer.closeInventory())
+);
+```
+
 ---
 
 ### Configuration
@@ -149,6 +164,25 @@ public void render(@NotNull final RenderContext<Void> context) {
 
     // Place the layout. It will occupy rows 1, 2, and 3 of the inventory.
     context.set(0, 1, profileLayout);
+
+    // Alternatively, pass the builder directly (no build() call needed):
+    // context.set(0, 1, PaperComponents.layout()
+    //     .mask(
+    //         "---------",
+    //         "- P S S -",
+    //         "---------"
+    //     )
+    //     .map('-', PaperComponents.item(() -> {
+    //         final ItemStack border = new ItemStack(Material.BLACK_STAINED_GLASS_PANE);
+    //         border.editMeta(meta -> meta.displayName(Component.text(" ")));
+    //         return border;
+    //     }))
+    //     .map('P', new PlayerHead(context.getViewer()))
+    //     .map('S',
+    //         idx -> PaperComponents.item(new ItemStack(idx == 0 ? Material.GOLD_INGOT : Material.IRON_INGOT)),
+    //         idx -> click -> click.getViewer().sendMessage("Stat index = " + idx)
+    //     )
+    // );
 }
 ```
 ```

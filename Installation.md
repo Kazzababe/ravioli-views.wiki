@@ -2,7 +2,7 @@
 
 Ravioli Views is a shadeable library hosted on Maven Central. You must shade it into your plugin's final JAR and relocate its packages to prevent conflicts with other plugins.
 
-**Latest Version:** `1.0.13`
+**Latest Version:** `1.1.2`
 *(You can find all available versions on [Maven Central](https://search.maven.org/artifact/dev.mckelle/ravioli-views-paper))*
 
 ---

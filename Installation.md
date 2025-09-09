@@ -36,7 +36,7 @@ repositories {
 }
 
 dependencies {
-    implementation("dev.mckelle:ravioli-views-paper:1.1.2")
+    implementation("dev.mckelle:ravioli-views-paper:1.1.9")
 }
 ```
 
@@ -71,7 +71,7 @@ Add the `ravioli-views-paper` dependency to your `pom.xml`.
     <dependency>
         <groupId>dev.mckelle</groupId>
         <artifactId>ravioli-views-paper</artifactId>
-        <version>1.1.2</version>
+        <version>1.1.9</version>
         <scope>compile</scope>
     </dependency>
 </dependencies>

@@ -10,17 +10,18 @@ Hooks are functions you call inside `render()` to manage state, side effects, me
 
 ```java
 // CORRECT
-public void render(RenderContext<Void> context) {
-    State<Integer> count = context.useState(0);
-    Ref<String> label = context.useRef("hello");
+public void render(final RenderContext<Void> context) {
+    final State<Integer> count = context.useState(0);
+    final Ref<String> label = context.useRef("hello");
     // ...
 }
 
 // WRONG — conditional hook call
-public void render(RenderContext<Void> context) {
-    State<Boolean> flag = context.useState(false);
+public void render(final RenderContext<Void> context) {
+    final BooleanState flag = context.useState(false);
+
     if (flag.get()) {
-        State<Integer> count = context.useState(0); // breaks hook ordering
+        final State<Integer> count = context.useState(0); // breaks hook ordering
     }
 }
 ```
@@ -78,13 +79,15 @@ context.useEffect(() -> {
 ```java
 // Run once on mount, clean up on unmount
 context.useEffect(() -> {
-    BukkitTask task = Bukkit.getScheduler().runTaskTimer(plugin, () -> { ... }, 0, 20);
+    final BukkitTask task = Bukkit.getScheduler().runTaskTimer(plugin, () -> { ... }, 0, 20);
+
     return task::cancel;
 }, Collections.emptyList());
 
 // React to state changes
 context.useEffect(() -> {
     player.sendMessage("Selection changed to: " + selected.get());
+
     return () -> {};
 }, List.of(selected.get()));
 ```
@@ -93,14 +96,20 @@ context.useEffect(() -> {
 
 ## Async Hooks
 
-### `useAsyncState(Supplier<CompletableFuture<T>>, List<?> dependencies)`
+### `useAsyncState(Supplier<T>)` / `useAsyncState(Supplier<T>, Executor)`
 
-Fetches data asynchronously and stores the result in a `State<T>`. Triggers a re-render when the future completes.
+Runs the supplier asynchronously (on `ForkJoinPool.commonPool()` by default, or on the provided `Executor`) and stores the result in a `State<T>`. Triggers a re-render when the async computation completes. The supplier is only invoked once — subsequent renders return the same state.
 
 ```java
-State<List<String>> leaderboard = context.useAsyncState(
-    () -> CompletableFuture.supplyAsync(() -> database.getTopPlayers(10)),
-    Collections.emptyList()  // fetch once on mount
+// Uses the common pool
+final State<List<String>> leaderboard = context.useAsyncState(
+    () -> database.getTopPlayers(10)
+);
+
+// Uses a custom executor
+final State<List<String>> leaderboard = context.useAsyncState(
+    () -> database.getTopPlayers(10),
+    myExecutor
 );
 
 if (leaderboard.isEmpty()) {
@@ -112,14 +121,19 @@ if (leaderboard.isEmpty()) {
 }
 ```
 
-### `useAsyncRef(Supplier<CompletableFuture<T>>, List<?> dependencies)`
+### `useAsyncRef(Supplier<T>)` / `useAsyncRef(Supplier<T>, Executor)`
 
 Same as `useAsyncState`, but stores the result in a `Ref<T>` — the resolved value does **not** trigger a re-render.
 
 ```java
-Ref<PlayerStats> stats = context.useAsyncRef(
-    () -> CompletableFuture.supplyAsync(() -> database.getStats(player)),
-    Collections.emptyList()
+final Ref<PlayerStats> stats = context.useAsyncRef(
+    () -> database.getStats(player)
+);
+
+// With custom executor
+final Ref<PlayerStats> stats = context.useAsyncRef(
+    () -> database.getStats(player),
+    myExecutor
 );
 ```
 
@@ -127,17 +141,16 @@ Ref<PlayerStats> stats = context.useAsyncRef(
 
 ## Timer Hooks
 
-### `Hooks.useTimer(RenderContext, Duration)`
+### `Hooks.useTimer(RenderContext, Runnable, Duration)`
 
-Returns a `State<Long>` that counts elapsed milliseconds since the timer started. Updates automatically at the framework's tick rate.
+Runs a task at a fixed interval until the component unmounts. The timer is automatically cleaned up on unmount.
 
 ```java
 import dev.mckelle.gui.core.hooks.Hooks;
 
-State<Long> elapsed = Hooks.useTimer(context, Duration.ofSeconds(30));
-
-long secondsLeft = 30 - (elapsed.get() / 1000);
-// Build countdown display...
+Hooks.useTimer(context, () -> {
+    player.sendMessage("Tick!");
+}, Duration.ofSeconds(5));
 ```
 
 ### `Hooks.useUpdateTimer(RenderContext, Duration)`
@@ -148,8 +161,9 @@ Triggers a re-render at a fixed interval. Useful when you need periodic UI refre
 Hooks.useUpdateTimer(context, Duration.ofSeconds(1));
 
 // This render method will be called every second
-ItemStack clock = new ItemStack(Material.CLOCK);
-clock.editMeta(meta -> meta.displayName(
+final ItemStack clock = new ItemStack(Material.CLOCK);
+
+clock.editMeta((itemMeta) -> itemMeta.displayName(
     Component.text("Time: " + LocalTime.now().format(formatter))
 ));
 context.set(4, PaperComponents.item(clock));
@@ -164,9 +178,9 @@ context.set(4, PaperComponents.item(clock));
 Returns a memoized value that only recomputes when dependencies change. Useful for expensive computations.
 
 ```java
-List<ShopItem> filteredItems = Hooks.useMemo(context, () -> {
+final List<ShopItem> filteredItems = Hooks.useMemo(context, () -> {
     return allItems.stream()
-        .filter(item -> item.category().equals(category.get()))
+        .filter((item) -> item.category().equals(category.get()))
         .sorted(Comparator.comparing(ShopItem::price))
         .toList();
 }, List.of(category.get()));
@@ -191,11 +205,12 @@ Runnable onPurchase = Hooks.useCallback(context, () -> {
 Creates a cooldown gate that prevents an action from being triggered too frequently.
 
 ```java
-Hooks.Cooldown cooldown = Hooks.useCooldown(context, Duration.ofSeconds(3));
+final Hooks.Cooldown cooldown = Hooks.useCooldown(context, Duration.ofSeconds(3));
 
 context.set(4, PaperComponents.item(buttonItem), (click) -> {
     if (!cooldown.isReady()) {
         click.getViewer().sendMessage("Please wait " + cooldown.remaining().getSeconds() + "s");
+
         return;
     }
     cooldown.trigger();
@@ -208,8 +223,7 @@ context.set(4, PaperComponents.item(buttonItem), (click) -> {
 | Method | Description |
 |---|---|
 | `isReady()` | `true` if the cooldown has elapsed |
-| `trigger()` | Resets the cooldown timer |
-| `remaining()` | `Duration` until the cooldown is ready |
+| `trigger()` | Starts the cooldown (no-op if already on cooldown) |
 
 ---
 
@@ -267,9 +281,11 @@ PaperHooks.usePlayerEvent(context, eventClass, handler, EventPriority.HIGH, true
 | `context.useState(init)` | `State<T>` | On `set()` | `IRenderContext` |
 | `context.useRef(init)` | `Ref<T>` | Never | `IRenderContext` |
 | `context.useEffect(fn, deps)` | — | — | `IRenderContext` |
-| `context.useAsyncState(fn, deps)` | `State<T>` | On resolve | `IRenderContext` |
-| `context.useAsyncRef(fn, deps)` | `Ref<T>` | Never | `IRenderContext` |
-| `Hooks.useTimer(ctx, dur)` | `State<Long>` | Periodically | `core` |
+| `context.useAsyncState(fn)` | `State<T>` | On resolve | `IRenderContext` |
+| `context.useAsyncState(fn, executor)` | `State<T>` | On resolve | `IRenderContext` |
+| `context.useAsyncRef(fn)` | `Ref<T>` | Never | `IRenderContext` |
+| `context.useAsyncRef(fn, executor)` | `Ref<T>` | Never | `IRenderContext` |
+| `Hooks.useTimer(ctx, task, dur)` | — | — | `core` |
 | `Hooks.useUpdateTimer(ctx, dur)` | — | Periodically | `core` |
 | `Hooks.useMemo(ctx, fn, deps)` | `T` | — | `core` |
 | `Hooks.useCallback(ctx, cb, deps)` | `T` | — | `core` |

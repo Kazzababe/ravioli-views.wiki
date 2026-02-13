@@ -18,7 +18,7 @@ context.set(0, 0, PaperComponents.virtual()
 );
 
 // Later, read what the player placed:
-ItemStack firstSlot = handle.get().get(0);
+final ItemStack firstSlot = handle.get().get(0);
 ```
 
 ## Builder API
@@ -36,7 +36,7 @@ Access the builder via `PaperComponents.virtual()`.
 | Method | Description |
 |---|---|
 | `.handle(Ref<Handle>)` | Ref that receives the imperative handle |
-| `.filter(Predicate<ItemStack>)` | Only allow items matching this predicate |
+| `.filter(Predicate<ItemStack>)` | Only allow items matching this predicate from being placed within |
 | `.onChange(Consumer<ChangeEvent>)` | Callback for each individual slot change |
 | `.onBatchChange(Consumer<BatchChangeEvent>)` | Callback for batch changes (drag, shift-click) |
 | `.initialItems(Map<Integer, ItemStack>)` | Pre-fill slots by index |
@@ -81,13 +81,16 @@ Restrict what players can place into the container:
 
 ```java
 // Only allow diamonds
-.filter(stack -> stack.getType() == Material.DIAMOND)
+.filter((stack) -> stack.getType() == Material.DIAMOND)
 
 // Only allow items with a specific lore tag
-.filter(stack -> {
-    if (!stack.hasItemMeta()) return false;
-    List<Component> lore = stack.getItemMeta().lore();
-    return lore != null && lore.stream().anyMatch(line ->
+.filter((stack) -> {
+    if (!stack.hasItemMeta()) {
+        return false;
+    }
+    final List<Component> lore = stack.getItemMeta().lore();
+
+    return lore != null && lore.stream().anyMatch((line) ->
         PlainTextComponentSerializer.plainText().serialize(line).contains("[Tradeable]")
     );
 })
@@ -100,11 +103,11 @@ Restrict what players can place into the container:
 Fires for each individual slot modification:
 
 ```java
-.onChange(event -> {
-    Player player = event.player();
-    int slot = event.slot();
-    ItemStack oldItem = event.oldItem();  // null if was empty
-    ItemStack newItem = event.newItem();  // null if now empty
+.onChange((event) -> {
+    final Player player = event.player();
+    final int slot = event.slot();
+    final ItemStack oldItem = event.oldItem();  // null if was empty
+    final ItemStack newItem = event.newItem();  // null if now empty
 
     player.sendMessage("Slot " + slot + " changed!");
 
@@ -134,12 +137,11 @@ Fires after all individual changes in a batch (drag, shift-click) have been proc
 
 ```java
 .onBatchChange(event -> {
-    List<VirtualContainerViewComponent.ChangeEvent> changes = event.changes();
+    final List<VirtualContainerViewComponent.ChangeEvent> changes = event.changes();
 
     for (var change : changes) {
         // Process each change
     }
-
     // Cancel ALL changes in the batch
     event.cancel();
 })
@@ -165,10 +167,10 @@ Fires after all individual changes in a batch (drag, shift-click) have been proc
 During `onChange` and `onBatchChange` callbacks, you receive a `SnapshotHandle` instead of a direct `Handle`. This reads from a **predicted snapshot** of the inventory state, ensuring consistency:
 
 ```java
-.onChange(event -> {
+.onChange((event) -> {
     // Read from the snapshot — sees the predicted post-change state
-    SnapshotHandle handle = event.handle();
-    ItemStack item = handle.get(0);
+    final SnapshotHandle handle = event.handle();
+    final ItemStack item = handle.get(0);
 
     // Modify the snapshot — changes applied when reconciled
     handle.set(1, new ItemStack(Material.DIAMOND));
@@ -184,16 +186,17 @@ final Ref<VirtualContainerViewComponent.Handle> ingredientsHandle = context.useR
 final Ref<VirtualContainerViewComponent.Handle> outputHandle = context.useRef();
 
 // On the ingredients container:
-.onChange(event -> {
-    SnapshotHandle ingredients = event.handle();
-    SnapshotHandle output = event.createSnapshotHandle(outputHandle);
+.onChange((event) -> {
+    final SnapshotHandle ingredients = event.handle();
+    final SnapshotHandle output = event.createSnapshotHandle(outputHandle);
 
     // Both read from the same consistent snapshot
-    ItemStack ingredient = ingredients.get(0);
-    ItemStack currentOutput = output.get(0);
+    final ItemStack ingredient = ingredients.get(0);
+    final ItemStack currentOutput = output.get(0);
 
     // Compute new output based on ingredients
-    ItemStack result = computeResult(ingredients);
+    final ItemStack result = computeResult(ingredients);
+
     output.set(0, result);
 })
 ```
@@ -210,7 +213,7 @@ Pre-fill slots when the container first renders:
 ))
 
 // By supplier function
-.initialItems(slot -> {
+.initialItems((slot) -> {
     if (slot < savedItems.size()) {
         return savedItems.get(slot);
     }
@@ -232,7 +235,7 @@ public final class CraftingView extends ProplessView {
     @Override
     public void render(@NotNull final RenderContext<Void> context) {
         final Ref<VirtualContainerViewComponent.Handle> ingredientHandle = context.useRef();
-        final State<Boolean> canCraft = context.useState(false);
+        final BooleanState canCraft = context.useState(false);
 
         // Border
         context.set(0, PaperComponents.layout()
@@ -243,7 +246,9 @@ public final class CraftingView extends ProplessView {
             )
             .map('X', PaperComponents.item(borderStack()))
             .map('R', PaperComponents.item(resultItem(canCraft.get())), () -> {
-                if (!canCraft.get()) return;
+                if (!canCraft.get()) {
+                    return;
+                }
                 performCraft(context.getViewer(), ingredientHandle.get());
             })
             .build()
@@ -253,40 +258,44 @@ public final class CraftingView extends ProplessView {
         context.set(1, 1, PaperComponents.virtual()
             .size(5, 1)
             .handle(ingredientHandle)
-            .filter(stack -> isValidIngredient(stack))
-            .onBatchChange(event -> {
-                boolean valid = checkRecipe(event.handle());
+            .filter((stack) -> isValidIngredient(stack))
+            .onBatchChange((event) -> {
+                final boolean valid = checkRecipe(event.handle());
+
                 canCraft.set(valid);
             })
             .build()
         );
     }
 
-    private boolean isValidIngredient(ItemStack stack) {
+    private boolean isValidIngredient(@NotNull final ItemStack stack) {
         return stack.getType() != Material.BEDROCK;
     }
 
-    private boolean checkRecipe(VirtualContainerViewComponent.SnapshotHandle handle) {
+    private boolean checkRecipe(@NotNull final VirtualContainerViewComponent.SnapshotHandle handle) {
         return handle.countItems() >= 3;
     }
 
-    private void performCraft(Player player, VirtualContainerViewComponent.Handle handle) {
+    private void performCraft(@NotNull final Player player, @NotNull final VirtualContainerViewComponent.Handle handle) {
         for (int i = 0; i < handle.size(); i++) {
             handle.set(i, null);
         }
         player.sendMessage("Crafted!");
     }
 
-    private ItemStack borderStack() {
-        ItemStack stack = new ItemStack(Material.GRAY_STAINED_GLASS_PANE);
-        stack.editMeta(meta -> meta.displayName(Component.empty()));
+    private @NotNull ItemStack borderStack() {
+        final ItemStack stack = new ItemStack(Material.GRAY_STAINED_GLASS_PANE);
+
+        stack.editMeta((itemMeta) -> itemMeta.displayName(Component.empty()));
+
         return stack;
     }
 
-    private ItemStack resultItem(boolean canCraft) {
-        Material mat = canCraft ? Material.LIME_DYE : Material.GRAY_DYE;
-        ItemStack stack = new ItemStack(mat);
-        stack.editMeta(meta -> meta.displayName(
+    private @NotNull ItemStack resultItem(final boolean canCraft) {
+        final Material type = canCraft ? Material.LIME_DYE : Material.GRAY_DYE;
+        final ItemStack stack = new ItemStack(type);
+
+        stack.editMeta((itemMeta) -> itemMeta.displayName(
             Component.text(canCraft ? "Click to craft!" : "Add ingredients...",
                 canCraft ? NamedTextColor.GREEN : NamedTextColor.GRAY)
         ));

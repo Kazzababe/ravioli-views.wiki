@@ -29,7 +29,7 @@ public final class BorderComponent extends ProplessViewComponent {
     private final int width;
     private final int height;
 
-    public BorderComponent(int width, int height) {
+    public BorderComponent(final int width, final int height) {
         this.width = width;
         this.height = height;
     }
@@ -85,17 +85,21 @@ public final class ButtonComponent extends ViewComponent<ButtonProps> {
     }
 
     @Override
-    public int getWidth() { return 1; }
+    public int getWidth() {
+        return 1;
+    }
 
     @Override
-    public int getHeight() { return 1; }
+    public int getHeight() {
+        return 1;
+    }
 
     @Override
     public void render(@NotNull final RenderContext<ButtonProps> context) {
         final ButtonProps props = context.getProps();
         final ItemStack item = new ItemStack(props.icon());
 
-        item.editMeta(meta -> meta.displayName(Component.text(props.label())));
+        item.editMeta((itemMeta) -> itemMeta.displayName(Component.text(props.label())));
 
         context.set(0, 0, PaperComponents.item(item), (click) -> {
             props.onClick().run();
@@ -143,21 +147,27 @@ Each component instance has its own hook state, completely independent from the 
 
 ```java
 public final class CounterButton extends ProplessViewComponent {
-    public CounterButton(String key) { super(key); }
+    public CounterButton(@Nullable final String key) {
+        super(key);
+    }
 
     @Override
-    public int getWidth() { return 1; }
+    public int getWidth() {
+        return 1;
+    }
 
     @Override
-    public int getHeight() { return 1; }
+    public int getHeight() {
+        return 1;
+    }
 
     @Override
     public void render(@NotNull final RenderContext<Void> context) {
         // Each CounterButton instance has its own `count`
         final State<Integer> count = context.useState(0);
-
         final ItemStack item = new ItemStack(Material.STONE_BUTTON);
-        item.editMeta(meta -> meta.displayName(Component.text("Count: " + count.get())));
+
+        item.editMeta((itemMeta) -> itemMeta.displayName(Component.text("Count: " + count.get())));
 
         context.set(0, 0, PaperComponents.item(item), (click) -> {
             count.set(count.get() + 1);

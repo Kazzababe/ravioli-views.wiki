@@ -153,15 +153,17 @@ public final class ShopView extends ProplessView {
     public void render(@NotNull final RenderContext<Void> context) {
         final State<String> category = context.useState("weapons");
         final Ref<PaginatedContainerViewComponent.Handle> pageHandle = context.useRef();
-
         final ItemStack border = new ItemStack(Material.BLACK_STAINED_GLASS_PANE);
-        border.editMeta(meta -> meta.displayName(Component.empty()));
+
+        border.editMeta((itemMeta) -> itemMeta.displayName(Component.empty()));
 
         final ItemStack prevArrow = new ItemStack(Material.ARROW);
-        prevArrow.editMeta(meta -> meta.displayName(Component.text("Previous Page")));
+
+        prevArrow.editMeta((itemMeta) -> itemMeta.displayName(Component.text("Previous Page")));
 
         final ItemStack nextArrow = new ItemStack(Material.ARROW);
-        nextArrow.editMeta(meta -> meta.displayName(Component.text("Next Page")));
+
+        nextArrow.editMeta((itemMeta) -> itemMeta.displayName(Component.text("Next Page")));
 
         context.set(0, PaperComponents.layout()
             .mask(
@@ -181,12 +183,14 @@ public final class ShopView extends ProplessView {
         context.set(1, 1, PaperComponents.<ShopItem>paginated()
             .size(7, 4)
             .loader((page, pageSize, callback) -> {
-                List<ShopItem> items = ShopDatabase.getItems(category.get(), page, pageSize);
-                int total = ShopDatabase.countItems(category.get());
+                final List<ShopItem> items = ShopDatabase.getItems(category.get(), page, pageSize);
+                final int total = ShopDatabase.countItems(category.get());
+
                 callback.accept(items, total);
             })
             .renderer((shopItem, index) -> {
-                ItemStack stack = shopItem.toItemStack();
+                final ItemStack stack = shopItem.toItemStack();
+                
                 return item(stack);
             })
             .handle(pageHandle)

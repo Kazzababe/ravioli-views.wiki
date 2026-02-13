@@ -11,7 +11,7 @@ A **View** is the top-level container for a GUI screen. Every view follows a thr
 
 ```java
 // View that accepts props
-public class ShopView extends View<ShopProps> { ... }
+public class ShopView extends View<Props> { ... }
 
 // View without props
 public class SettingsView extends ProplessView { ... }
@@ -25,7 +25,7 @@ Called **once** before the inventory is created. Use it to configure the GUI's s
 
 ```java
 @Override
-public void init(@NotNull final InitContext<ShopProps> context) {
+public void init(@NotNull final InitContext<Props> context) {
     context.size(6);                                    // 6 rows
     context.title("Shop: " + context.getProps().name()); // dynamic title
 }
@@ -52,8 +52,8 @@ Called on **every state change**. This is where you declare what the UI looks li
 
 ```java
 @Override
-public void render(@NotNull final RenderContext<ShopProps> context) {
-    final State<Integer> page = context.useState(0);
+public void render(@NotNull final RenderContext<Props> context) {
+    final IntegerState page = context.useState(0);
 
     // Declare items, components, click handlers...
     context.set(0, PaperComponents.item(borderStack));
@@ -73,10 +73,10 @@ Called when the player closes the inventory or disconnects. Use it for cleanup.
 
 ```java
 @Override
-public void close(@NotNull final CloseContext<ShopProps> context) {
-    Player player = context.getViewer();
-    ShopProps props = context.getProps();
-    Inventory inventory = context.getInventory();
+public void close(@NotNull final CloseContext<Props> context) {
+    final Player player = context.getViewer();
+    final Props props = context.getProps();
+    final Inventory inventory = context.getInventory();
 
     // Save data, log, etc.
 }
@@ -112,22 +112,25 @@ public void init(@NotNull final InitContext<Void> context) {
 Props let you pass data into a view when opening it. Define a view with a typed parameter:
 
 ```java
-public record ShopProps(String category, int startPage) {}
 
-public class ShopView extends View<ShopProps> {
+public class ShopView extends View<ShopView.Props> {
 
     @Override
-    public void init(@NotNull final InitContext<ShopProps> context) {
-        final ShopProps props = context.getProps();
+    public void init(@NotNull final InitContext<Props> context) {
+        final Props props = context.getProps();
 
         context.size(6);
         context.title("Shop: " + props.category());
     }
 
     @Override
-    public void render(@NotNull final RenderContext<ShopProps> context) {
-        final ShopProps props = context.getProps();
+    public void render(@NotNull final RenderContext<Props> context) {
+        final Props props = context.getProps();
         // Use props.category(), props.startPage(), etc.
+    }
+    
+    public record Props(String category, int startPage) {
+
     }
 }
 ```
@@ -135,7 +138,7 @@ public class ShopView extends View<ShopProps> {
 Open it with props:
 
 ```java
-viewManager.openView(ShopView.class, player, new ShopProps("weapons", 0));
+viewManager.openView(ShopView.class, player, new ShopView.Props("weapons", 0));
 ```
 
 ## Context Summary

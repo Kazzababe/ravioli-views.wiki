@@ -82,6 +82,17 @@ public void close(@NotNull final CloseContext<Props> context) {
 }
 ```
 
+> **Tip:** You can also use `useEffect` with an empty dependency list as an alternative to `close()`. The cleanup function returned by the effect runs when the view unmounts (closes), giving you access to hooks and render-scoped state that `close()` doesn't have:
+> ```java
+> context.useEffect(() -> {
+>     // Setup runs on mount...
+>     return () -> {
+>         // Cleanup runs on close — works like an onClose callback
+>         savePlayerData(context.getViewer());
+>     };
+> }, Collections.emptyList());
+> ```
+
 ## Supported Inventory Types
 
 | Type | Dimensions | Init Method |

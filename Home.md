@@ -13,10 +13,13 @@ Ravioli Views lets you build inventory-based UIs using a declarative, component-
 **Traditional approach** — imperative, error-prone, tightly coupled:
 
 ```java
-Inventory inv = Bukkit.createInventory(null, 27, "My GUI");
-ItemStack border = new ItemStack(Material.GRAY_STAINED_GLASS_PANE);
-for (int i = 0; i < 27; i++) inv.setItem(i, border);
-inv.setItem(13, diamondItem);
+final Inventory inventory = Bukkit.createInventory(null, 27, "My GUI");
+final ItemStack border = new ItemStack(Material.GRAY_STAINED_GLASS_PANE);
+
+for (int i = 0; i < 27; i++) {
+    inventory.setItem(i, border);
+}
+inventory.setItem(13, diamondItem);
 // manually track click handlers, state, cleanup...
 ```
 
@@ -32,16 +35,16 @@ public class MyView extends ProplessView {
 
     @Override
     public void render(RenderContext<Void> context) {
-        State<Integer> count = context.useState(0);
+        final IntegerState count = context.useState(0);
 
         context.set(0, PaperComponents.layout()
-            .mask("XXXXXXXXX", "XXXX XXXX", "XXXXXXXXX")
+            .mask("XXXXXXXXX", "XXXXCXXXX", "XXXXXXXXX")
             .map('X', PaperComponents.item(new ItemStack(Material.GRAY_STAINED_GLASS_PANE)))
+            .map('C', PaperComponents.item(diamondItem), (click) -> {
+                count.set(count.get() + 1);
+            })
             .build()
         );
-        context.set(4, 1, PaperComponents.item(diamondItem), (click) -> {
-            count.set(count.get() + 1);
-        });
     }
 }
 ```

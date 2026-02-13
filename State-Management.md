@@ -16,33 +16,48 @@ public void render(@NotNull final RenderContext<Void> context) {
 }
 ```
 
-### Key Methods
+### All Methods
 
 | Method | Description |
 |---|---|
-| `get()` | Returns the current value |
-| `set(T value)` | Updates the value and triggers a re-render (if the value actually changed) |
+| `get()` | Returns the current value (may be null) |
+| `set(T value)` | Updates the value and triggers a re-render if the new value differs from the current value (compared via `Objects.equals`) |
 | `isPresent()` | Returns `true` if the value is non-null |
 | `isEmpty()` | Returns `true` if the value is null |
+| `isEqual(Object other)` | Returns `true` if the held value equals the given object |
+| `isEqual(Ref<?> other)` | Returns `true` if the held value equals the other ref's value |
+| `isEqual(State<?> other)` | Returns `true` if the held value equals the other state's value |
 
 ### Specialized State Types
 
-For common primitives, specialized types provide convenience methods:
-
-| Type | Extra Methods |
-|---|---|
-| `BooleanState` | `toggle()` |
-| `IntegerState` | `increment()`, `decrement()`, `add(int)` |
-| `LongState` | `increment()`, `decrement()`, `add(long)` |
+When you call `context.useState()` with a primitive-compatible initial value, the framework returns a specialized subclass with convenience methods. You can assign directly to the specialized type:
 
 ```java
-final State<Integer> count = context.useState(0);
-
-// The returned State is actually an IntegerState when initialized with an int
-if (count instanceof IntegerState intState) {
-    intState.increment(); // equivalent to set(get() + 1)
-}
+final IntegerState count = context.useState(0);
+count.increment();
 ```
+
+#### `BooleanState` (extends `State<Boolean>`)
+
+| Method | Description |
+|---|---|
+| `toggle()` | Flips `true` → `false` or `false` → `true`, triggering a re-render |
+
+#### `IntegerState` (extends `State<Integer>`)
+
+| Method | Description |
+|---|---|
+| `increment()` | Adds 1 to the current value, triggering a re-render |
+| `decrement()` | Subtracts 1 from the current value, triggering a re-render |
+| `add(int amount)` | Adds the given amount (can be negative), triggering a re-render |
+
+#### `LongState` (extends `State<Long>`)
+
+| Method | Description |
+|---|---|
+| `increment()` | Adds 1 to the current value, triggering a re-render |
+| `decrement()` | Subtracts 1 from the current value, triggering a re-render |
+| `add(long amount)` | Adds the given amount (can be negative), triggering a re-render |
 
 ## Ref\<T\> — Mutable, Non-Reactive
 
@@ -62,22 +77,41 @@ public void render(@NotNull final RenderContext<Void> context) {
 }
 ```
 
-### Key Methods
+### All Methods
 
 | Method | Description |
 |---|---|
-| `get()` | Returns the current value |
-| `set(T value)` | Updates the value (no re-render) |
+| `get()` | Returns the current value (may be null) |
+| `set(T value)` | Updates the value silently (no re-render triggered) |
 | `isPresent()` | Returns `true` if the value is non-null |
 | `isEmpty()` | Returns `true` if the value is null |
+| `isEqual(Object other)` | Returns `true` if the held value equals the given object |
+| `isEqual(Ref<?> other)` | Returns `true` if the held value equals the other ref's value |
+| `isEqual(State<?> other)` | Returns `true` if the held value equals the other state's value |
 
 ### Specialized Ref Types
 
-| Type | Extra Methods |
+#### `BooleanRef` (extends `Ref<Boolean>`)
+
+| Method | Description |
 |---|---|
-| `BooleanRef` | `toggle()` |
-| `IntegerRef` | `increment()`, `decrement()`, `add(int)` |
-| `LongRef` | `increment()`, `decrement()`, `add(long)` |
+| `toggle()` | Flips `true` → `false` or `false` → `true` (no re-render) |
+
+#### `IntegerRef` (extends `Ref<Integer>`)
+
+| Method | Description |
+|---|---|
+| `increment()` | Adds 1 to the current value (no re-render) |
+| `decrement()` | Subtracts 1 from the current value (no re-render) |
+| `add(int amount)` | Adds the given amount (can be negative, no re-render) |
+
+#### `LongRef` (extends `Ref<Long>`)
+
+| Method | Description |
+|---|---|
+| `increment()` | Adds 1 to the current value (no re-render) |
+| `decrement()` | Subtracts 1 from the current value (no re-render) |
+| `add(long amount)` | Adds the given amount (can be negative, no re-render) |
 
 ## When to Use Which
 
@@ -111,7 +145,7 @@ context.set(4, PaperComponents.item(stack), (click) -> {
 
 ### Manual Batching
 
-In rare cases where auto-batching doesn't apply (e.g., updating state from an external callback that isn't wrapped by the framework), you can manually batch:
+In cases where auto-batching doesn't apply (e.g., updating state from an external callback that isn't wrapped by the framework), you can manually batch:
 
 ```java
 context.batch(() -> {

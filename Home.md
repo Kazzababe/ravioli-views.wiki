@@ -1,80 +1,81 @@
-# Welcome to the Ravioli Views Wiki!
+# Ravioli Views
 
-Ravioli Views is a modern, **React-inspired** GUI library for Paper/Spigot servers that uses a **declarative**, **component-based** architecture with **hooks** to simplify the creation of complex, reactive inventory UIs.
+**A modern, React-inspired GUI library for Paper/Spigot servers.**
 
-### 🚀 Getting Started
+Ravioli Views lets you build inventory-based UIs using a declarative, component-based architecture with hooks — so you can describe complex, reactive interfaces as simple Java objects instead of writing slot-by-slot code.
 
-If you're new to Ravioli Views, we recommend following this path to get up and running:
+> **Platform note:** While the framework's architecture is designed to support multiple server platforms in the future, all wiki content and examples are currently written for **Paper** (1.20.x and 1.21+).
 
-1.  **[Installation](https://github.com/Kazzababe/ravioli-views/wiki/Installation)**: Add the library to your project.
-2.  **[Your First View](https://github.com/Kazzababe/ravioli-views/wiki/Your-First-View)**: A step-by-step tutorial to create a simple GUI.
-3.  **[Core Concepts](https://github.com/Kazzababe/ravioli-views/wiki/Core-Concepts)**: Understand the key ideas like Components, State, and Hooks that make this library powerful.
+---
 
-### 📚 Quick Links
+## Why Ravioli Views?
 
-Already familiar with the basics? Here are some quick links to important pages:
-
-* [Component Reference](https://github.com/Kazzababe/ravioli-views/wiki/Components)
-* [Hook Reference](https://github.com/Kazzababe/ravioli-views/wiki/Hooks)
-* [Guides & Recipes](https://github.com/Kazzababe/ravioli-views/wiki/Guides-&-Recipes)
-
-### 🍦 A Quick Taste
-
-Ravioli Views lets you write GUIs that react to changes in state, just like modern web frameworks. No more manual inventory updates!
-
-Here's a simple counter component:
+**Traditional approach** — imperative, error-prone, tightly coupled:
 
 ```java
-public final class CounterView extends View<Void> {
+Inventory inv = Bukkit.createInventory(null, 27, "My GUI");
+ItemStack border = new ItemStack(Material.GRAY_STAINED_GLASS_PANE);
+for (int i = 0; i < 27; i++) inv.setItem(i, border);
+inv.setItem(13, diamondItem);
+// manually track click handlers, state, cleanup...
+```
+
+**Ravioli Views** — declarative, composable, reactive:
+
+```java
+public class MyView extends ProplessView {
     @Override
-    public void init(@NotNull final InitContext<Void> context) {
-        context.setTitle("Simple Counter");
-        context.setSize(3); // 3 rows (Could alternatively use 27, 9 * 3, here as well; same thing)
+    public void init(InitContext<Void> context) {
+        context.size(3);
+        context.title("My GUI");
     }
 
     @Override
-    public void render(@NotNull final RenderContext<Void> context) {
-        final IntegerState count = context.useState(0);
+    public void render(RenderContext<Void> context) {
+        State<Integer> count = context.useState(0);
 
-        // The display item automatically updates when `count` changes!
-        context.set(13, PaperComponents.item(() -> {
-            final ItemStack itemStack = new ItemStack(Material.PAPER, count.get());
-
-            itemStack.editMeta((itemMeta) -> {
-                itemMeta.displayName(Component.text("Count = " + count.get()));
-            });
+        context.set(0, PaperComponents.layout()
+            .mask("XXXXXXXXX", "XXXX XXXX", "XXXXXXXXX")
+            .map('X', PaperComponents.item(new ItemStack(Material.GRAY_STAINED_GLASS_PANE)))
+            .build()
+        );
+        context.set(4, 1, PaperComponents.item(diamondItem), (click) -> {
+            count.set(count.get() + 1);
         });
-
-        // Buttons to modify the state
-        context.set(12, PaperComponents.item(new ItemStack(Material.RED_STAINED_GLASS_PANE)),
-            (click) -> count.decrement()
-        );
-        context.set(14, PaperComponents.item(new ItemStack(Material.GREEN_STAINED_GLASS_PANE)),
-            (click) -> count.increment()
-        );
     }
 }
 ```
 
-### ✅ Compatibility
+State changes automatically trigger efficient re-renders — only the slots that actually changed are updated.
 
-The library is built to support modern Minecraft servers.
+---
 
-**Platforms**
+## Wiki Contents
 
-| Software | Minimum Library Version | Status       |
-| :------- | :----------------- | :----------- |
-| Paper    | `1.0.0`            | ✅ Supported |
-| Folia    | `1.0.0`            | ✅ Supported |
-| Minestom | N/A                | ❌ N/A       |
+### Getting Started
+- **[Installation](Installation)** — Add the dependency and bootstrap `ViewManager`
+- **[Getting Started](Getting-Started)** — Build your first view in 5 minutes
 
-**Minecraft Versions**
+### Core Concepts
+- **[Views & Lifecycle](Views-and-Lifecycle)** — `init`, `render`, `close` and inventory types
+- **[State Management](State-Management)** — Reactive `State<T>`, mutable `Ref<T>`, and auto-batching
+- **[Hooks](Hooks)** — `useEffect`, `useTimer`, `useMemo`, `useEvent`, and more
+- **[Custom Components](Components)** — Build reusable UI building blocks
 
-| MC Version | Minimum Library Version | Status       |
-| :--------- | :----------------- | :----------- |
-| 1.20.x     | `1.0.0`            | ✅ Supported |
-| 1.21.x     | `1.0.0`            | ✅ Supported |
+### Built-in Components
+- **[LayoutContainerViewComponent](LayoutContainerViewComponent)** — Mask-driven grid layouts
+- **[PaginatedContainerViewComponent](PaginatedContainerViewComponent)** — Paginated data lists
+- **[VirtualContainerViewComponent](VirtualContainerViewComponent)** — Player-editable item slots
+- **[Data Binding](Data-Binding)** — Two-way sync between virtual containers and data sources
 
-### 💬 Help
+### Advanced
+- **[Rendering & Reconciliation](Rendering-and-Reconciliation)** — How the diff engine works
+- **[Debugging](Debugging)** — Render tracing and troubleshooting
 
-* **Found a bug?** Please report it on our [Issue Tracker](https://github.com/Kazzababe/ravioli-views/issues).
+---
+
+## Quick Links
+
+- [GitHub Repository](https://github.com/Kazzababe/ravioli-views)
+- [Maven Central](https://central.sonatype.com/artifact/dev.mckelle/ravioli-views-paper)
+- [MIT License](https://opensource.org/license/mit)

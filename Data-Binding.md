@@ -23,13 +23,13 @@ Choose a built-in implementation or create your own:
 
 ```java
 // Fixed-size array (e.g., 9-slot crafting grid)
-FixedSizeDataSource<MyItem> source = new FixedSizeDataSource<>(9);
+final FixedSizeDataSource<MyItem> source = new FixedSizeDataSource<>(9);
 
 // Dynamic list
-ListDataSource<MyItem> source = new ListDataSource<>(existingItems);
+final ListDataSource<MyItem> source = new ListDataSource<>(existingItems);
 
 // Keyed map with stable ordering
-MapDataSource<UUID, MyItem> source = new MapDataSource<>(MyItem::id, existingMap);
+final MapDataSource<UUID, MyItem> source = new MapDataSource<>(MyItem::id, existingMap);
 ```
 
 ### 2. Create a Binding
@@ -37,17 +37,17 @@ MapDataSource<UUID, MyItem> source = new MapDataSource<>(MyItem::id, existingMap
 A `VirtualContainerDataBinding` connects the data source to the container with two mapper functions:
 
 ```java
-VirtualContainerDataBinding<MyItem> binding = new VirtualContainerDataBinding<>(
+final VirtualContainerDataBinding<MyItem> binding = new VirtualContainerDataBinding<>(
     source,
-    item -> item.toItemStack(),       // T → ItemStack (for display)
-    itemStack -> MyItem.from(itemStack) // ItemStack → T (for write-back)
+    (item) -> item.toItemStack(),       // T → ItemStack (for display)
+    (itemStack) -> MyItem.from(itemStack) // ItemStack → T (for write-back)
 );
 ```
 
 If your data source already stores `ItemStack`s, use the convenience factory:
 
 ```java
-VirtualContainerDataBinding<ItemStack> binding =
+final VirtualContainerDataBinding<ItemStack> binding =
     VirtualContainerDataBinding.ofItemStack(itemStackSource);
 ```
 
@@ -89,17 +89,17 @@ All data sources extend `AbstractVirtualContainerDataSource`, which provides `Re
 Backed by a fixed-length array. The size never changes. Setting a slot to `null` clears it without shrinking.
 
 ```java
-FixedSizeDataSource<ShopListing> source = new FixedSizeDataSource<>(27);
+final FixedSizeDataSource<ShopListing> source = new FixedSizeDataSource<>(27);
 
 source.setItem(0, new ShopListing("Sword", 100));
 source.setItem(1, new ShopListing("Shield", 75));
 
 // Read
-ShopListing item = source.getItem(0);
-List<ShopListing> all = source.getItems();
+final ShopListing item = source.getItem(0);
+final List<ShopListing> all = source.getItems();
 
 // Remove (sets slot to null)
-ShopListing removed = source.removeItem(0);
+final ShopListing removed = source.removeItem(0);
 ```
 
 **Best for:** Crafting grids, fixed-slot UIs, furnace inputs.
@@ -109,12 +109,12 @@ ShopListing removed = source.removeItem(0);
 Backed by a dynamically-sized `ArrayList`. Items can be added and removed, and the list grows or shrinks accordingly.
 
 ```java
-ListDataSource<TradeItem> source = new ListDataSource<>();
+final ListDataSource<TradeItem> source = new ListDataSource<>();
 // Or with initial items:
-ListDataSource<TradeItem> source = new ListDataSource<>(existingItems);
+final ListDataSource<TradeItem> source = new ListDataSource<>(existingItems);
 
 source.setItem(0, new TradeItem("Wheat", 10));  // grows list if needed
-TradeItem removed = source.removeItem(0);        // shrinks list
+final TradeItem removed = source.removeItem(0);        // shrinks list
 ```
 
 **Best for:** Dynamic collections, trade inventories, item lists.
@@ -124,9 +124,9 @@ TradeItem removed = source.removeItem(0);        // shrinks list
 Backed by a `LinkedHashMap` for stable iteration order. Items are keyed by a domain key extracted via a function.
 
 ```java
-MapDataSource<UUID, ShopListing> source = new MapDataSource<>(ShopListing::id);
+final MapDataSource<UUID, ShopListing> source = new MapDataSource<>(ShopListing::id);
 // Or with initial data:
-MapDataSource<UUID, ShopListing> source = new MapDataSource<>(ShopListing::id, existingMap);
+final MapDataSource<UUID, ShopListing> source = new MapDataSource<>(ShopListing::id, existingMap);
 ```
 
 **Extra methods:**
@@ -161,11 +161,11 @@ All data sources implement this interface:
 Use `acquireAndOperate` for multi-step mutations that should be atomic:
 
 ```java
-source.acquireAndOperate(ds -> {
-    ds.setItem(0, itemA, false);  // suppress individual notifications
-    ds.setItem(1, itemB, false);
-    ds.setItem(2, itemC, false);
-    ds.notifySubscribers();       // single notification for all changes
+source.acquireAndOperate((dataSource) -> {
+    dataSource.setItem(0, itemA, false);  // suppress individual notifications
+    dataSource.setItem(1, itemB, false);
+    dataSource.setItem(2, itemC, false);
+    dataSource.notifySubscribers();       // single notification for all changes
 });
 ```
 
@@ -177,11 +177,11 @@ You can still use `onChange` and `onBatchChange` alongside a binding. The bindin
 PaperComponents.virtual()
     .size(9, 3)
     .bind(binding)
-    .onChange(event -> {
+    .onChange((event) -> {
         // Fires for each individual slot change
         event.player().sendMessage("Slot " + event.slot() + " changed!");
     })
-    .onBatchChange(event -> {
+    .onBatchChange((event) -> {
         // Fires after the binding has written changes to the data source
         recalculateTotals();
     })
@@ -191,23 +191,23 @@ PaperComponents.virtual()
 ## Complete Example: Shop Editor
 
 ```java
-public final class ShopEditorView extends View<ShopEditorProps> {
+public final class ShopEditorView extends View<Props> {
     @Override
-    public void init(@NotNull final InitContext<ShopEditorProps> context) {
+    public void init(@NotNull final InitContext<Props> context) {
         context.size(4);
         context.title("Edit Shop: " + context.getProps().shopName());
     }
 
     @Override
-    public void render(@NotNull final RenderContext<ShopEditorProps> context) {
-        final ShopEditorProps props = context.getProps();
+    public void render(@NotNull final RenderContext<Props> context) {
+        final Props props = context.getProps();
         final MapDataSource<UUID, ShopListing> dataSource = props.dataSource();
 
         final VirtualContainerDataBinding<ShopListing> binding = new VirtualContainerDataBinding<>(
             dataSource,
-            listing -> listing.toItemStack(),
-            itemStack -> ShopListing.fromItemStack(itemStack),
-            listing -> listing.price() > 0  // Only allow items with a valid price
+            (listing) -> listing.toItemStack(),
+            (itemStack) -> ShopListing.fromItemStack(itemStack),
+            (listing) -> listing.price() > 0  // Only allow items with a valid price
         );
 
         // Border
@@ -231,7 +231,8 @@ public final class ShopEditorView extends View<ShopEditorProps> {
             .size(7, 2)
             .bind(binding)
             .onChange(event -> {
-                int localSlot = event.handle().toLocalSlot(event.slot());
+                final int localSlot = event.handle().toLocalSlot(event.slot());
+
                 event.player().sendMessage("Listing slot " + localSlot + " updated");
             })
             .build()
@@ -239,6 +240,14 @@ public final class ShopEditorView extends View<ShopEditorProps> {
     }
 }
 ```
+
+## Caveats
+
+> **Developer note:** The data binding system originated from a recurring need in internal projects where virtual containers had to stay synchronized with shared, in-memory collections. Rather than rewrite the same glue code each time, it was formalized into an API and shipped as part of the framework. It may not suit every use case, so consider the trade-offs below before adopting it.
+
+- **In-memory data only.** The data source interface is designed for data that lives in RAM. If your data is stored in a database or on disk, you'd need to load it into a data source first and flush changes back manually. For purely persistent data, it may be simpler to skip binding and use `onChange`/`onBatchChange` directly.
+- **Requires the built-in data source types (or your own implementation).** Binding depends on the `VirtualContainerDataSource` contract — particularly its `ReadWriteLock`-based thread safety and subscription mechanism. If you use the built-in `FixedSizeDataSource`, `ListDataSource`, or `MapDataSource`, this is handled for you. If you implement your own data source, you are responsible for providing correct locking semantics (extend `AbstractVirtualContainerDataSource` for the scaffolding, or implement the interface from scratch with your own concurrency strategy).
+- **Best suited for shared, mutable collections.** Data binding shines when multiple systems need to observe or mutate the same collection concurrently (e.g., a shop inventory that an admin edits while players browse it). For simple, single-viewer UIs where the data doesn't change externally, direct `onChange` handlers are often sufficient.
 
 ## Next Steps
 

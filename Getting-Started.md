@@ -53,18 +53,18 @@ import java.util.List;
 
 @Override
 public void render(@NotNull final RenderContext<Void> context) {
-    final State<Integer> count = context.useState(0);
-
+    final IntegerState count = context.useState(0);
     final ItemStack diamond = new ItemStack(Material.DIAMOND);
-    diamond.editMeta(meta -> {
-        meta.displayName(Component.text("Clicked " + count.get() + " times"));
-        meta.lore(List.of(
+
+    diamond.editMeta((itemMeta) -> {
+        itemMeta.displayName(Component.text("Clicked " + count.get() + " times"));
+        itemMeta.lore(List.of(
             Component.text("Click me!", NamedTextColor.GRAY)
         ));
     });
 
     context.set(4, PaperComponents.item(diamond), (click) -> {
-        count.set(count.get() + 1);
+        count.increment();
     });
 }
 ```
@@ -74,7 +74,7 @@ public void render(@NotNull final RenderContext<Void> context) {
 1. **`context.useState(0)`** — Creates a reactive integer state initialized to `0`. The same state instance is returned on every re-render.
 2. **`PaperComponents.item(diamond)`** — Wraps an `ItemStack` into a renderable.
 3. **`context.set(4, renderable, clickHandler)`** — Places the item in slot 4 (center of row 1) with a click handler.
-4. **`count.set(count.get() + 1)`** — Updates the state, which automatically triggers a re-render. On re-render, `count.get()` returns the new value and the display name updates.
+4. **`count.increment()`** — Updates the state, which automatically triggers a re-render. On re-render, `count.get()` returns the new value and the display name updates.
 
 ## Step 3: Register and Open
 
@@ -116,18 +116,18 @@ public final class CounterView extends ProplessView {
 
     @Override
     public void render(@NotNull final RenderContext<Void> context) {
-        final State<Integer> count = context.useState(0);
-
+        final IntegerState count = context.useState(0);
         final ItemStack diamond = new ItemStack(Material.DIAMOND);
-        diamond.editMeta(meta -> {
-            meta.displayName(Component.text("Clicked " + count.get() + " times"));
-            meta.lore(List.of(
+
+        diamond.editMeta((itemMeta) -> {
+            itemMeta.displayName(Component.text("Clicked " + count.get() + " times"));
+            itemMeta.lore(List.of(
                 Component.text("Click me!", NamedTextColor.GRAY)
             ));
         });
 
         context.set(4, PaperComponents.item(diamond), (click) -> {
-            count.set(count.get() + 1);
+            count.increment();
         });
     }
 }
